@@ -139,4 +139,10 @@ void showShutdown(const SorterStats& stats) {
     flush();
 }
 
+void showLines(const char* l0, const char* l1, const char* l2, const char* l3) {
+    const char* lines[LCD_ROWS] = {l0, l1, l2, l3};
+    for (uint8_t r = 0; r < LCD_ROWS; r++) setRow(r, "%s", lines[r]);
+    flush();
+}
+
 }  // namespace display

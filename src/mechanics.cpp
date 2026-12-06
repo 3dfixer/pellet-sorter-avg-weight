@@ -9,6 +9,7 @@ namespace {
 AccelStepper dispenser(AccelStepper::DRIVER, pins::DISPENSER_STEP, pins::DISPENSER_DIR);
 AccelStepper sorter(AccelStepper::DRIVER, pins::SORTER_STEP, pins::SORTER_DIR);
 Servo knocker;
+int homingDirection = 1;
 
 long binPosition(Bin bin) {
     return (long)(bin * sorter_cfg::STEPS_PER_BIN);
@@ -80,13 +81,14 @@ bool dispenseNext() {
     return true;
 }
 
-bool homeSorter() {
+bool homeSorter(long backoffSteps) {
     using namespace sorter_cfg;
 
     // Sensor reads LOW when triggered. Drive until it changes state; if it
     // starts triggered, drive the other way to leave it.
     int startState = digitalRead(pins::SORTER_HOME);
     float speed = (startState == LOW) ? HOMING_SPEED : -HOMING_SPEED;
+    homingDirection = speed > 0 ? 1 : -1;
     Serial.printf("Homing sorter (sensor %s)\n", startState == LOW ? "triggered" : "clear");
 
     sorter.setMaxSpeed(HOMING_SPEED);
@@ -104,7 +106,7 @@ bool homeSorter() {
     // Back off a little in the opposite direction.
     long edge = sorter.currentPosition();
     sorter.setSpeed(-speed);
-    while (labs(sorter.currentPosition() - edge) < HOME_BACKOFF_STEPS) {
+    while (labs(sorter.currentPosition() - edge) < backoffSteps) {
         sorter.runSpeed();
     }
 
@@ -118,6 +120,27 @@ void moveSorterTo(Bin bin) {
     if (bin >= NUM_BINS) return;
     sorter.moveTo(binPosition(bin));
     sorter.runToPosition();
+}
+
+void jogSorter(long steps) {
+    sorter.move(steps);
+    sorter.runToPosition();
+}
+
+long sorterPosition() {
+    return sorter.currentPosition();
+}
+
+long sorterBinPosition(Bin bin) {
+    return binPosition(bin);
+}
+
+int sorterHomingDirection() {
+    return homingDirection;
+}
+
+bool sorterHomeSensorTriggered() {
+    return digitalRead(pins::SORTER_HOME) == LOW;
 }
 
 void knock() {

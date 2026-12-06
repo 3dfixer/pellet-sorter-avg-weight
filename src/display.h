@@ -16,5 +16,6 @@ void showPaused(const SorterStats& stats, bool showTotals);
 void showOutOfPellets();
 void showFault(const char* what);
 void showShutdown(const SorterStats& stats);
+void showLines(const char* l0, const char* l1 = "", const char* l2 = "", const char* l3 = "");
 
 }  // namespace display

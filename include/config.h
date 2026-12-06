@@ -86,10 +86,10 @@ namespace sorter_cfg {
 constexpr int      STEPS_PER_REV    = 400;
 constexpr float    BIN_ANGLE_DEG    = 38;
 constexpr float    STEPS_PER_BIN    = STEPS_PER_REV * (BIN_ANGLE_DEG / 360.0f);
-constexpr float    SPEED            = 500;
+constexpr float    SPEED            = 400;
 constexpr float    ACCEL            = 3000;
 constexpr float    HOMING_SPEED     = 500;
-constexpr long     HOME_BACKOFF_STEPS = 50;
+constexpr long     HOME_BACKOFF_STEPS = 55;
 constexpr uint8_t  HOME_BIN         = BIN_TARGET;  // chute position when the home sensor releases
 constexpr uint32_t HOMING_TIMEOUT_MS = 20000;
 }  // namespace sorter_cfg
